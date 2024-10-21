@@ -1,4 +1,4 @@
-package com.corelate.accounts.entity;
+package com.corelate.orchestrator.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.MappedSuperclass;

@@ -1,26 +1,36 @@
 package com.corelate.orchestrator.dto;
 
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import lombok.Data;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Data
 public class TemplateDto {
 
-    @NotEmpty(message = "Template name can not be empty)
-    private String name;
+    private Long templateId;
 
-    @NotEmpty(message = "Template type not selected")
-    private Long typeId;
+    @NotEmpty(message = "Template name can not be empty")
+    private String templateName;
+
+    @NotNull(message = "Template type not selected")
+    private Long templateTypeId;
 
     private String fileName;
 
-    private String description;
+    private String templateDescription;
 
     private Long version;
 
     private LocalDateTime purchaseAt;
 
+    private List<ProcessDto> processDtos = new ArrayList<>();
+
+    private boolean isPublish;
 
 }
 // SAMPLE DTO

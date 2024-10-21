@@ -1,6 +1,6 @@
 package com.corelate.orchestrator.exeption;
 
-import com.corelate.accounts.dto.ErrorResponseDto;
+import com.corelate.orchestrator.dto.ErrorResponseDto;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -64,8 +64,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return new ResponseEntity<>(errorResponseDto, HttpStatus.NOT_FOUND);
     }
 
-    @ExceptionHandler(CustomerAlreadyExistsException.class)
-    public ResponseEntity<ErrorResponseDto> handleCustomerAlreadyExistsExeption(CustomerAlreadyExistsException exception,
+    @ExceptionHandler(TemplateAlreadyExistsException.class)
+    public ResponseEntity<ErrorResponseDto> handleTemplateAlreadyExistsExeption(TemplateAlreadyExistsException exception,
                                                                          WebRequest webRequest){
         ErrorResponseDto errorResponseDto = new ErrorResponseDto(
                 webRequest.getDescription(false),

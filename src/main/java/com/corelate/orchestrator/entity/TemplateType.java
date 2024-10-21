@@ -2,17 +2,16 @@ package com.corelate.orchestrator.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.annotations.GenericGenerator;
 
 @Entity
 @Getter @Setter @ToString @AllArgsConstructor @NoArgsConstructor
-public class Forms extends BaseEntity{
+public class TemplateType extends BaseEntity{
 
     @Id
-    private Long id;
+    private Long templateTypeId;
 
-    private String name;
+    private String templateTypeName;
 
-    private String description;
+    private String templateTypeDescription;
 
 }

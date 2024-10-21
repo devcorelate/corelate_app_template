@@ -1,8 +1,8 @@
 package com.corelate.orchestrator.constants;
 
-public class AccountsConstants {
+public class AppConstants {
 
-    private AccountsConstants(){
+    private AppConstants(){
 
     }
 
@@ -12,15 +12,15 @@ public class AccountsConstants {
 
     public static String STATUS_201 = "201";
 
-    public static String MESSAGE_201 = "Account created successfully";
+    public static String MESSAGE_201 = "Object created successfully";
 
     public static String STATUS_200 = "200";
 
-    public static String MESSAGE_200 = "Request processed successfully";
+    public static String MESSAGE_200 = "Object processed successfully";
 
     public static String STATUS_202 = "202";
 
-    public static String MESSAGE_202 = "Account successfully login";
+    public static String MESSAGE_202 = "Entity successfully login";
 
     public static String STATUS_500 = "500";
 

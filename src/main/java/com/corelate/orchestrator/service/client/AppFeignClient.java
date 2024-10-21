@@ -1,8 +1,8 @@
-package com.corelate.accounts.service.client;
+package com.corelate.orchestrator.service.client;
 
 import org.springframework.cloud.openfeign.FeignClient;
 
-@FeignClient("bpmn")
-interface dockeBPMNFeignClient {
+@FeignClient("orchestrator")
+interface AppFeignClient {
     //Fetch for BPNM microservice Data
 }

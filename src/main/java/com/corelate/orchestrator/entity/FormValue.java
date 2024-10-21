@@ -2,18 +2,17 @@ package com.corelate.orchestrator.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.annotations.GenericGenerator;
 
 @Entity
 @Getter @Setter @ToString @AllArgsConstructor @NoArgsConstructor
-public class FormValues extends BaseEntity{
+public class FormValue extends BaseEntity{
 
     @Id
-    private Long id;
+    private Long fieldValueId;
 
-    private Long fieldId;
+    private Long formFieldId;
 
-    private String value;
+    private String formFieldValue;
 
     private String status;
 

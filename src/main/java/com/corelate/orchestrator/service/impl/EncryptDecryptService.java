@@ -1,4 +1,4 @@
-package com.corelate.accounts.service.impl;
+package com.corelate.orchestrator.service.impl;
 
 import org.springframework.stereotype.Service;
 

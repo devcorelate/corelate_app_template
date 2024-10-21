@@ -2,14 +2,15 @@ package com.corelate.orchestrator.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.annotations.GenericGenerator;
+
+import java.time.LocalDateTime;
 
 @Entity
 @Getter @Setter @ToString @AllArgsConstructor @NoArgsConstructor
-public class Approvals extends BaseEntity{
+public class Approval extends BaseEntity{
 
     @Id
-    private Long id;
+    private Long approvalId;
 
     private Long gatewayId;
 
@@ -18,9 +19,5 @@ public class Approvals extends BaseEntity{
     private Long sortOrder;
 
     private boolean isApprove;
-
-    private Long version;
-
-    private LocalDateTime pruchaseAt;
 
 }

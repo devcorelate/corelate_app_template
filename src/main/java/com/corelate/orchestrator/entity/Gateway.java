@@ -2,16 +2,17 @@ package com.corelate.orchestrator.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.annotations.GenericGenerator;
 
 @Entity
 @Getter @Setter @ToString @AllArgsConstructor @NoArgsConstructor
-public class Gateways extends BaseEntity{
+public class Gateway extends BaseEntity{
 
     @Id
-    private Long id;
+    private Long gatewayId;
 
-    private String name;
+    private Long processId;
+
+    private String gatewayName;
 
     private String fromProcess;
 

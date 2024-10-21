@@ -1,4 +1,4 @@
-package com.corelate.accounts.utility;
+package com.corelate.orchestrator.utility;
 
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;

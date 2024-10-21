@@ -1,10 +1,10 @@
-package com.corelate.accounts;
+package com.corelate.orchestrator;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class AccountsManagementApplicationTests {
+class AppManagementApplicationTests {
 
 	@Test
 	void contextLoads() {

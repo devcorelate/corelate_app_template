@@ -1,4 +1,4 @@
-package com.corelate.accounts;
+package com.corelate.orchestrator;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -6,10 +6,10 @@ import org.springframework.cloud.openfeign.EnableFeignClients;
 
 @SpringBootApplication
 @EnableFeignClients
-public class AccountsManagementApplication {
+public class AppManagementApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(AccountsManagementApplication.class, args);
+		SpringApplication.run(AppManagementApplication.class, args);
 	}
 
 }

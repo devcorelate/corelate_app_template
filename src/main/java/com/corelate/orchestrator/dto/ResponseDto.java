@@ -1,4 +1,4 @@
-package com.corelate.accounts.dto;
+package com.corelate.orchestrator.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
