@@ -4,6 +4,7 @@ import com.corelate.orchestrator.dto.ProcessDto;
 import com.corelate.orchestrator.dto.TemplateMsgDto;
 import com.corelate.orchestrator.entity.Process;
 import com.corelate.orchestrator.exeption.ResourceNotFoundException;
+import com.corelate.orchestrator.exeption.TemplateAlreadyExistsException;
 import com.corelate.orchestrator.mapper.ProcessMapper;
 import com.corelate.orchestrator.repository.ProcessRepository;
 import com.corelate.orchestrator.utility.JwtUtil;
@@ -41,12 +42,18 @@ public class TemplateServiceImpl implements ITemplateService {
     public void createTemplate(TemplateDto templateDto) {
         Template template = TemplateMapper.mapToTemplate(templateDto, new Template());
         long randomTempNumber = 1000000000L + new Random().nextInt(900000000);
+        if(templateRepository.findByTemplateId(randomTempNumber).isEmpty()) {
+            randomTempNumber = 1000000000L + new Random().nextInt(900000000);
+        }
+
         template.setTemplateId(randomTempNumber);
         template.setFileName("No File Attached");
         template.setCreatedBy("Admin");
         template.setCreatedAt(LocalDateTime.now());
         template.setPublish(false);
         templateRepository.save(template);
+
+
     }
 
     @Override

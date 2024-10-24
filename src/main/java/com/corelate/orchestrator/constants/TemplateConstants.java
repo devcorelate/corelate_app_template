@@ -29,4 +29,5 @@ public class TemplateConstants {
     public static String APPROVAL_TYPE_PARALLEL = "parallel";
 
     public static String APPROVAL_TYPE_SERIES = "series";
+
 }
