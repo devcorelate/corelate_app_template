@@ -19,7 +19,7 @@ public class Template extends BaseEntity{
 
     private String templateName;
 
-    private Long templateTypeId;
+    private String templateType;
 
     private String fileName;
 

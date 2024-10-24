@@ -9,7 +9,7 @@ public class ProcessMapper {
     public static ProcessDto mapToProcessDto(Process process, ProcessDto processDto){
         processDto.setTemplateId(process.getTemplateId());
         processDto.setProcessName(process.getProcessName());
-        processDto.setProcessTypeId(process.getProcessTypeId());
+        processDto.setProcessType(process.getProcessType());
         processDto.setProcessDescription(processDto.getProcessDescription());
         return processDto;
     }
@@ -17,7 +17,7 @@ public class ProcessMapper {
     public static Process mapToProcess(ProcessDto processDto, Process process){
         process.setTemplateId(processDto.getTemplateId());
         process.setProcessName(processDto.getProcessName());
-        process.setProcessTypeId(processDto.getProcessTypeId());
+        process.setProcessType(processDto.getProcessType());
         process.setProcessDescription(processDto.getProcessDescription());
         return process;
     }

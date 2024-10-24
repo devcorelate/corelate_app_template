@@ -12,7 +12,7 @@ public class ProcessDto {
     private Long templateId;
 
     @NotEmpty(message = "Process Type not Selected")
-    private Long processTypeId;
+    private String processType;
 
     @NotEmpty(message = "Please enter Process Name")
     private String processName;

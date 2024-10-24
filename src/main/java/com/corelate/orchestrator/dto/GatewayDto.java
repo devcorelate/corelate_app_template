@@ -10,13 +10,7 @@ public class GatewayDto {
 
     private Long processId;
 
-    private String fromProcess;
-
-    private String toProcess;
-
     private boolean withApproval;
-
-    private Long approvalType;
 
     private String description;
 

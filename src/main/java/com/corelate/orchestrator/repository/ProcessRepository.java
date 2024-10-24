@@ -18,5 +18,5 @@ public interface ProcessRepository extends JpaRepository<Process, Long> {
 
     @Transactional
     @Modifying
-    void deleteByProcessTemplateId(Long templateId);
+    void deleteByProcessId(Long processId);
 }

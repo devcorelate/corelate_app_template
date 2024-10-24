@@ -18,7 +18,7 @@ public class TemplateDto {
     private String templateName;
 
     @NotNull(message = "Template type not selected")
-    private Long templateTypeId;
+    private String templateType;
 
     private String fileName;
 

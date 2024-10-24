@@ -11,7 +11,7 @@ public class TemplateMapper {
     public static TemplateDto mapToTemplatesDto(Template template, TemplateDto templateDto){
         templateDto.setTemplateName(template.getTemplateName());
         templateDto.setTemplateDescription(template.getTemplateDescription());
-        templateDto.setTemplateTypeId(template.getTemplateTypeId());
+        templateDto.setTemplateType(template.getTemplateType());
         templateDto.setFileName(template.getFileName());
         templateDto.setPurchaseAt(template.getPurchaseAt());
         templateDto.setPublish(template.isPublish());
@@ -22,7 +22,7 @@ public class TemplateMapper {
     public static Template mapToTemplate(TemplateDto templateDto, Template template){
         template.setTemplateName(templateDto.getTemplateName());
         template.setTemplateDescription(templateDto.getTemplateDescription());
-        template.setTemplateTypeId(templateDto.getTemplateTypeId());
+        template.setTemplateType(templateDto.getTemplateType());
         template.setFileName(templateDto.getFileName());
         template.setPurchaseAt(templateDto.getPurchaseAt());
         template.setPublish(templateDto.isPublish());

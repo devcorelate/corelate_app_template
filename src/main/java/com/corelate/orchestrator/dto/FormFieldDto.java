@@ -7,7 +7,7 @@ public class FormFieldDto {
 
     private Long formId;
 
-    private Long fieldType;
+    private String fieldType;
 
     private Long fieldOrder;
 
