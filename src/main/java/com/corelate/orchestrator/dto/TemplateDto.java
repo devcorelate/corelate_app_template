@@ -30,6 +30,10 @@ public class TemplateDto {
 
     private List<ProcessDto> processDtos = new ArrayList<>();
 
+    private LocalDateTime createdAt;
+
+    private String createdBy;
+
     private boolean isPublish;
 
 }

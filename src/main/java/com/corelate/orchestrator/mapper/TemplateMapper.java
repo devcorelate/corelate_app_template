@@ -9,11 +9,14 @@ import java.time.LocalDateTime;
 public class TemplateMapper {
 
     public static TemplateDto mapToTemplatesDto(Template template, TemplateDto templateDto){
+        templateDto.setTemplateId(template.getTemplateId());
         templateDto.setTemplateName(template.getTemplateName());
         templateDto.setTemplateDescription(template.getTemplateDescription());
         templateDto.setTemplateType(template.getTemplateType());
         templateDto.setFileName(template.getFileName());
         templateDto.setPurchaseAt(template.getPurchaseAt());
+        templateDto.setCreatedAt(template.getCreatedAt());
+        templateDto.setCreatedBy(template.getCreatedBy());
         templateDto.setPublish(template.isPublish());
         templateDto.setVersion(template.getVersion());
         return templateDto;

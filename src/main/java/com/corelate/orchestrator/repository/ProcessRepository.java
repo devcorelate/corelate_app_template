@@ -14,13 +14,10 @@ public interface ProcessRepository extends JpaRepository<Process, Long> {
 
     Optional<Process> findByProcessId(Long processId);
 
-    Optional<List<Process>> findAllProcessByTemplateId(Long templateId);
+    List<Process> findAllProcessByTemplateId(Long templateId);
 
     @Transactional
     @Modifying
     void deleteByProcessId(Long processId);
 
-    @Transactional
-    @Modifying
-    void deleteByTemplateId(Long templateId);
 }

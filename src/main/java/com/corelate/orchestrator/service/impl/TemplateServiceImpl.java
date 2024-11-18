@@ -49,6 +49,7 @@ public class TemplateServiceImpl implements ITemplateService {
         template.setTemplateId(randomTempNumber);
         template.setFileName("No File Attached");
         template.setCreatedBy("Admin");
+        template.setVersion(Long.valueOf(1));
         template.setCreatedAt(LocalDateTime.now());
         template.setPublish(false);
         templateRepository.save(template);
@@ -105,6 +106,12 @@ public class TemplateServiceImpl implements ITemplateService {
         Template template = templateRepository.findByTemplateId(templateId).orElseThrow(
                 ()-> new ResourceNotFoundException("Template", "Template ID", String.valueOf(templateId))
         );
+
+        List<Process> processes = processRepository.findAllProcessByTemplateId(templateId);
+
+        for(Process process: processes){
+            processRepository.deleteByProcessId(process.getProcessId());
+        }
 
         templateRepository.deleteByTemplateId(templateId);
 
