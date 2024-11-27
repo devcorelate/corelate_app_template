@@ -15,7 +15,7 @@ public interface IFormService {
      *     @param formId - Input Form ID
      *     @return Form Details
      */
-    FormDto fetchForm(Long formId);
+    FormDto fetchForm(String formId);
 
     /**
      *

@@ -1,5 +1,8 @@
 package com.corelate.orchestrator.service;
+import com.corelate.orchestrator.dto.FlowPageDto;
+import com.corelate.orchestrator.dto.ProcessDto;
 import com.corelate.orchestrator.dto.TemplateDto;
+import com.corelate.orchestrator.dto.TemplateDtoXml;
 
 import java.util.List;
 
@@ -24,6 +27,13 @@ public interface ITemplateService {
     List<TemplateDto> fetchAllTemplate();
 
     /**
+     *     @param templateDtoXml - TemplateDto Object
+     *     @return boolean indicating if the update of Template detail is successful or not
+     */
+    boolean updateTemplateXml(TemplateDtoXml templateDtoXml);
+
+
+    /**
      *     @param templateDto - TemplateDto Object
      *     @return boolean indicating if the update of Template detail is successful or not
      */
@@ -41,4 +51,8 @@ public interface ITemplateService {
     void updateCommunicationStatus(Long templateId);
 
 
+    ProcessDto fetchProcessById(String processId);
+
+
+    FlowPageDto fetchProcessByToProcess(Long templateId, String fromProcess, Integer step);
 }

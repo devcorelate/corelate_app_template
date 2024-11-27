@@ -8,12 +8,13 @@ import org.hibernate.annotations.GenericGenerator;
 @Getter @Setter @ToString @AllArgsConstructor @NoArgsConstructor
 public class Form extends BaseEntity{
 
+//    @Id
+//    @GeneratedValue(strategy = GenerationType.AUTO, generator = "native")
+//    @GenericGenerator(name = "native")
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO, generator = "native")
-    @GenericGenerator(name = "native")
-    private Long formId;
+    private String formId;
 
-    private Long processId;
+    private String processId;
 
     private String formName;
 

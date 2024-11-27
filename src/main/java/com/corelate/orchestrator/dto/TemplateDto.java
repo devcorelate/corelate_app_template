@@ -26,9 +26,11 @@ public class TemplateDto {
 
     private Long version;
 
-    private LocalDateTime purchaseAt;
+    private List<ProcessDto> processes;
 
-    private List<ProcessDto> processDtos = new ArrayList<>();
+    private List<FlowDto> flows;
+
+    private LocalDateTime purchaseAt;
 
     private LocalDateTime createdAt;
 

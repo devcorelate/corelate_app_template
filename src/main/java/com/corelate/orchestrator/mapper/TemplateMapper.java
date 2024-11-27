@@ -1,7 +1,10 @@
 package com.corelate.orchestrator.mapper;
 
 
-import com.corelate.orchestrator.dto.TemplateDto;
+import com.corelate.orchestrator.dto.*;
+import com.corelate.orchestrator.entity.Form;
+import com.corelate.orchestrator.entity.Page;
+import com.corelate.orchestrator.entity.Process;
 import com.corelate.orchestrator.entity.Template;
 
 import java.time.LocalDateTime;
@@ -31,6 +34,49 @@ public class TemplateMapper {
         template.setPublish(templateDto.isPublish());
         template.setVersion(templateDto.getVersion());
         return template;
+    }
+
+    public static Template mapToTemplateXml(TemplateDtoXml templateDtoXml, Template template){
+        template.setTemplateName(templateDtoXml.getTemplateName());
+        template.setTemplateDescription(templateDtoXml.getTemplateDescription());
+        template.setTemplateType(templateDtoXml.getTemplateType());
+        template.setFileName(templateDtoXml.getFileName());
+        template.setPublish(templateDtoXml.isPublish());
+        template.setVersion(templateDtoXml.getVersion());
+        return template;
+    }
+
+    public static Process mapToProcess(ProcessDto processDto, Process process) {
+        process.setTemplateId(processDto.getTemplateId());
+        process.setProcessType(processDto.getProcessType());
+        process.setProcessId(processDto.getProcessId());
+        process.setProcessName(processDto.getProcessName());
+        process.setProcessDescription(process.getProcessDescription());
+        return process;
+    }
+
+    public static ProcessDto mapToProcessDto(Process process, ProcessDto processDto) {
+        processDto.setTemplateId(process.getTemplateId());
+        processDto.setProcessType(process.getProcessType());
+        processDto.setProcessId(process.getProcessId());
+        processDto.setProcessName(process.getProcessName());
+        processDto.setProcessDescription(process.getProcessDescription());
+        return processDto;
+    }
+
+    public static Page mapToPage(PageDto pageDto, Page page) {
+        page.setProcessId(pageDto.getProcessId());
+        page.setPageTitle(pageDto.getPageTitle());
+        page.setPageDescription(pageDto.getPageDescription());
+        page.setPageId(pageDto.getPageId());
+        return page;
+    }
+
+    public static Form mapToForm(FormDto formDto, Form form) {
+        form.setProcessId(formDto.getProcessId());
+        form.setFormDescription(formDto.getFormDescription());
+        form.setFormName(formDto.getFormName());
+        return form;
     }
 
 }

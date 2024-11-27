@@ -2,9 +2,7 @@ package com.corelate.orchestrator.controllers;
 
 import com.corelate.orchestrator.constants.AppConstants;
 import com.corelate.orchestrator.constants.AppConstants;
-import com.corelate.orchestrator.dto.ErrorResponseDto;
-import com.corelate.orchestrator.dto.ResponseDto;
-import com.corelate.orchestrator.dto.TemplateDto;
+import com.corelate.orchestrator.dto.*;
 import com.corelate.orchestrator.entity.Template;
 import com.corelate.orchestrator.service.IAppService;
 import com.corelate.orchestrator.service.ITemplateService;
@@ -133,8 +131,8 @@ public class TemplateController {
     }
 
     @Operation(
-            summary = "Update Account Details REST API",
-            description = "REST API to update Customer &  Account details based on a account number"
+            summary = "Update Template Details REST API",
+            description = "REST API to update tempalte"
     )
     @ApiResponses({
             @ApiResponse(
@@ -154,11 +152,49 @@ public class TemplateController {
             )
     }
     )
-    @PutMapping("/update")
+    @PutMapping(value = "/update")
     public ResponseEntity<ResponseDto> updateTemplateDetails(@Valid @RequestBody TemplateDto templateDto) {
         logger.debug("updateTemplateDetails method start");
         boolean isUpdated = iTemplateService.updateTemplate(templateDto);
         logger.debug("updateTemplateDetails method end");
+        if(isUpdated) {
+            return ResponseEntity
+                    .status(HttpStatus.OK)
+                    .body(new ResponseDto(AppConstants.STATUS_200, AppConstants.MESSAGE_200));
+        }else{
+            return ResponseEntity
+                    .status(HttpStatus.EXPECTATION_FAILED)
+                    .body(new ResponseDto(AppConstants.STATUS_417, AppConstants.MESSAGE_417_UPDATE));
+        }
+    }
+
+    @Operation(
+            summary = "Update Template Details REST API",
+            description = "REST API to update tempalte"
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "HTTP Status OK"
+            ),
+            @ApiResponse(
+                    responseCode = "417",
+                    description = "Expectation Failed"
+            ),
+            @ApiResponse(
+                    responseCode = "500",
+                    description = "HTTP Status Internal Server Error",
+                    content = @Content(
+                            schema = @Schema(implementation = ErrorResponseDto.class)
+                    )
+            )
+    }
+    )
+    @PutMapping(value = "/update/xml", consumes = "application/xml", produces = "application/json")
+    public ResponseEntity<ResponseDto> updateTemplateDetailsXml(@Valid @RequestBody TemplateDtoXml templateDtoXml) {
+        logger.debug("updateTemplateDetailsXml method start");
+        boolean isUpdated = iTemplateService.updateTemplateXml(templateDtoXml);
+        logger.debug("updateTemplateDetailsXml method end");
         if(isUpdated) {
             return ResponseEntity
                     .status(HttpStatus.OK)
@@ -208,6 +244,44 @@ public class TemplateController {
                     .body(new ResponseDto(AppConstants.STATUS_417, AppConstants.MESSAGE_417_DELETE));
         }
     }
+
+
+    @Operation(
+            summary = "Fetch Process Details REST API",
+            description = "REST API to fetch Template details based on a process ID"
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "HTTP Status OK"
+            ),
+            @ApiResponse(
+                    responseCode = "500",
+                    description = "HTTP Status Internal Server Error",
+                    content = @Content(
+                            schema = @Schema(implementation = ErrorResponseDto.class)
+                    )
+            )
+    }
+    )
+    @GetMapping("/process/fetch")
+    public ResponseEntity<ProcessDto> fetchProcessDetails(@RequestParam
+                                                            String processId) {
+        logger.debug("fetchProcessDetails method start ");
+        ProcessDto processDto = iTemplateService.fetchProcessById(processId);
+        logger.debug("fetchProcessDetails method end");
+        return ResponseEntity.status(HttpStatus.OK).body(processDto);
+    }
+
+    @GetMapping("/process/fetch/step")
+    public ResponseEntity<FlowPageDto> fetchPageProcessDetails(@RequestParam
+                                                          Long templateId, String fromProcess, Integer step) {
+        logger.debug("fetchPageProcessDetails method start ");
+        FlowPageDto flowPageDto = iTemplateService.fetchProcessByToProcess(templateId, fromProcess, step);
+        logger.debug("fetchPageProcessDetails method end");
+        return ResponseEntity.status(HttpStatus.OK).body(flowPageDto);
+    }
+
 
 
 }

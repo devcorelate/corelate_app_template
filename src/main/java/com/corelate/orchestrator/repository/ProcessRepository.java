@@ -10,14 +10,14 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface ProcessRepository extends JpaRepository<Process, Long> {
+public interface ProcessRepository extends JpaRepository<Process, String> {
 
-    Optional<Process> findByProcessId(Long processId);
+    Optional<Process> findByProcessId(String processId);
 
     List<Process> findAllProcessByTemplateId(Long templateId);
 
     @Transactional
     @Modifying
-    void deleteByProcessId(Long processId);
+    void deleteByProcessId(String processId);
 
 }

@@ -46,9 +46,9 @@ public class FormServiceImpl implements IFormService {
     }
 
     @Override
-    public FormDto fetchForm(Long FormId) {
+    public FormDto fetchForm(String FormId) {
         Form form = formRepository.findByFormId(FormId).orElseThrow(
-                ()-> new ResourceNotFoundException("Form", "Id", FormId.toString())
+                ()-> new ResourceNotFoundException("Form", "Id", FormId)
         );
 
         FormDto formDto = FormMapper.mapToFormDto(form, new FormDto());

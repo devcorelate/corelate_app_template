@@ -17,7 +17,7 @@ public class ProcessMapper {
     public static Process mapToProcess(ProcessDto processDto, Process process){
         process.setTemplateId(processDto.getTemplateId());
         process.setProcessName(processDto.getProcessName());
-        process.setProcessType(processDto.getProcessType());
+        process.setProcessType(String.valueOf(processDto.getProcessType()));
         process.setProcessDescription(processDto.getProcessDescription());
         return process;
     }

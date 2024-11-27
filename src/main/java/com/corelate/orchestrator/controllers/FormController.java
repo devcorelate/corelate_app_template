@@ -48,8 +48,8 @@ public class FormController {
     }
 
     @Operation(
-            summary = "Create Template REST API",
-            description = "REST API to create new Template inside Corelate"
+            summary = "Create Form REST API",
+            description = "REST API to create new Form inside Corelate"
     )
     @ApiResponses({
             @ApiResponse(

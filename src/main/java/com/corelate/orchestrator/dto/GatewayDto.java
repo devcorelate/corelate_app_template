@@ -10,6 +10,8 @@ public class GatewayDto {
 
     private Long processId;
 
+    private FlowDto flowDto;
+
     private boolean withApproval;
 
     private String description;

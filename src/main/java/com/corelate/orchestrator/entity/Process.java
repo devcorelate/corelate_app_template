@@ -9,9 +9,7 @@ import org.hibernate.annotations.GenericGenerator;
 public class Process extends BaseEntity{
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO, generator = "native")
-    @GenericGenerator(name = "native")
-    private Long processId;
+    private String processId;
 
     private Long templateId;
 

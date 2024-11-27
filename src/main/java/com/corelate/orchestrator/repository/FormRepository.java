@@ -8,18 +8,24 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
 
 @Repository
-public interface FormRepository extends JpaRepository<Form,Long> {
+public interface FormRepository extends JpaRepository<Form,String> {
 
     /**
      * @param formId
      * @return
      */
-    Optional<Form> findByFormId(Long formId);
+    Optional<Form> findByFormId(String formId);
 
+
+    /**
+     * @param processId
+     * @return
+     */
+    Optional<Form> findByProcessId(String processId);
     /**
      * @param formId
      */
     @Transactional
     @Modifying
-    void deleteByFormId(Long formId);
+    void deleteByFormId(String formId);
 }
