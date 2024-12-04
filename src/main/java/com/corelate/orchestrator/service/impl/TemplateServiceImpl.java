@@ -32,12 +32,8 @@ import java.util.Random;
 public class TemplateServiceImpl implements ITemplateService {
 
     private static final Logger log = LoggerFactory.getLogger(TemplateServiceImpl.class);
-
-    private TemplateRepository templateRepository;
-    private ProcessRepository processRepository;
+    
     private FormRepository formRepository;
-    private PageRepository pageRepository;
-    private FlowRepository flowRepository;
     private final StreamBridge streamBridge;
 
     @Autowired
@@ -94,10 +90,10 @@ public class TemplateServiceImpl implements ITemplateService {
                         break;
 
                     case "FORM":
-                        Form form = formRepository.findByProcessId(processDto.getProcessId()).orElseThrow(
-                                () -> new ResourceNotFoundException("Process", "Process ID", processDto.getProcessId())
-                        );
-                        processDto.setAdditionalConfig(form);
+//                        Form forms = formRepository.findByProcessId(processDto.getProcessId()).orElseThrow(
+//                                () -> new ResourceNotFoundException("Process", "Process ID", processDto.getProcessId())
+//                        );
+//                        processDto.setAdditionalConfig(forms);
                         break;
 
                     case "PAGE":
@@ -339,9 +335,9 @@ public class TemplateServiceImpl implements ITemplateService {
 
                     case "FORM":
 //                        FormDto formDto = (FormDto) additionalConfig;
-//                        Form form = new Form();
-//                        TemplateMapper.mapToForm(formDto, form);
-//                        formRepository.save(form);
+//                        Form forms = new Form();
+//                        TemplateMapper.mapToForm(formDto, forms);
+//                        formRepository.save(forms);
                         break;
 
                     case "PAGE":
