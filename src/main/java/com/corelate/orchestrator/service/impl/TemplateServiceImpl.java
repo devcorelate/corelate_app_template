@@ -32,12 +32,15 @@ import java.util.Random;
 public class TemplateServiceImpl implements ITemplateService {
 
     private static final Logger log = LoggerFactory.getLogger(TemplateServiceImpl.class);
-    
-    private FormRepository formRepository;
+    private TemplateRepository templateRepository;
     private final StreamBridge streamBridge;
 
     @Autowired
     private JwtUtil jwtUtil;
+    private ProcessRepository processRepository;
+    private PageRepository pageRepository;
+    private FlowRepository flowRepository;
+
 
     @Override
     public void createTemplate(TemplateDto templateDto) {
@@ -65,7 +68,68 @@ public class TemplateServiceImpl implements ITemplateService {
                 () -> new ResourceNotFoundException("Template", "Template ID", String.valueOf(templateId))
         );
 
-        return TemplateMapper.mapToTemplatesDto(template, new TemplateDto());
+        List<Process> processes = processRepository.findAllProcessByTemplateId(template.getTemplateId());
+        List<ProcessDto> processDtos = new ArrayList<>();
+        TemplateDto templateDto = TemplateMapper.mapToTemplatesDto(template, new TemplateDto());
+        for (Process process : processes) {
+            ProcessDto processDto = TemplateMapper.mapToProcessDto(process, new ProcessDto());
+
+            switch (processDto.getProcessType()) {
+                case "START":
+
+                    break;
+                case "GATEWAY":
+                    System.out.println("Process type is GATEWAY. Handling decision-making...");
+                    // Add logic for GATEWAY
+                    break;
+
+                case "FORM":
+//                        Form forms = formRepository.findByProcessId(processDto.getProcessId()).orElseThrow(
+//                                () -> new ResourceNotFoundException("Process", "Process ID", processDto.getProcessId())
+//                        );
+//                        processDto.setAdditionalConfig(forms);
+                    break;
+
+                case "PAGE":
+                    Page page = pageRepository.findByProcessId(processDto.getProcessId()).orElseThrow(
+                            () -> new ResourceNotFoundException("Process", "Process ID", processDto.getProcessId())
+                    );
+                    processDto.setAdditionalConfig(page);
+                    break;
+
+
+                case "APPROVAL":
+                    System.out.println("Process type is APPROVAL. Processing approval...");
+                    // Add logic for APPROVAL
+                    break;
+
+                case "END":
+                    System.out.println("Process type is END. Finalizing process...");
+                    // Add logic for END
+                    break;
+
+                default:
+
+                    // Handle unknown process type
+                    break;
+            }
+
+            processDtos.add(processDto);
+
+        }
+
+        List<Flow> flows = flowRepository.findAllFlowByTemplateId(template.getTemplateId());
+        List<FlowDto> flowDtos = new ArrayList<>();
+        for (Flow flow : flows) {
+            FlowDto flowDto = new FlowDto();
+            flowDto.setFlowId(flow.getFlowId());
+            flowDto.setFromProcess(flow.getFromProcess());
+            flowDto.setToProcess(flow.getToProcess());
+            flowDtos.add(flowDto);
+        }
+        templateDto.setProcesses(processDtos);
+        templateDto.setFlows(flowDtos);
+        return templateDto;
     }
 
     @Override
