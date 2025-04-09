@@ -24,7 +24,6 @@ import java.io.StringReader;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.Random;
 
 @Service
@@ -40,16 +39,17 @@ public class TemplateServiceImpl implements ITemplateService {
     private ProcessRepository processRepository;
     private PageRepository pageRepository;
     private FlowRepository flowRepository;
+    private ApplicationRepository applicationRepository;
 
 
     @Override
-    public void createTemplate(TemplateDto templateDto) {
+    public TemplateDto createTemplate(TemplateDto templateDto) {
         Template template = TemplateMapper.mapToTemplate(templateDto, new Template());
         long randomTempNumber = 1000000000L + new Random().nextInt(900000000);
         if(templateRepository.findByTemplateId(randomTempNumber).isEmpty()) {
             randomTempNumber = 1000000000L + new Random().nextInt(900000000);
         }
-
+        templateDto. setTemplateId(randomTempNumber);
         template.setTemplateId(randomTempNumber);
         template.setFileName("No File Attached");
         template.setCreatedBy("Admin");
@@ -57,7 +57,7 @@ public class TemplateServiceImpl implements ITemplateService {
         template.setCreatedAt(LocalDateTime.now());
         template.setPublish(false);
         templateRepository.save(template);
-
+        return templateDto;
 
     }
 
@@ -129,6 +129,25 @@ public class TemplateServiceImpl implements ITemplateService {
         }
         templateDto.setProcesses(processDtos);
         templateDto.setFlows(flowDtos);
+
+        List<ApplicationConfigDto> applicationConfigDtos = new ArrayList<>();
+        List<Application> applications = applicationRepository.findApplicationByTemplateId(template.getTemplateId());
+        for (Application application : applications) {
+            ApplicationConfigDto applicationConfigDto = new ApplicationConfigDto();
+            applicationConfigDto.setFormId(application.getTaskId());
+            applicationConfigDto.setTitle(application.getTitle());
+            applicationConfigDto.setMessage(application.getMessage());
+            applicationConfigDto.setDescription(application.getDescription());
+            applicationConfigDto.setSelectedForm(application.getSelectedForm());
+            applicationConfigDto.setTaskType(application.getTaskType());
+            applicationConfigDto.setApprovalType(application.getApprovalType());
+            applicationConfigDto.setSuccessRedirect(application.getSuccessRedirect());
+            applicationConfigDto.setFailRedirect(application.getFailRedirect());
+            applicationConfigDto.setUsers(application.getUsers());
+            applicationConfigDto.setActions(application.getActions());
+            applicationConfigDtos.add(applicationConfigDto);
+        }
+        templateDto.setApplicationConfigDtos(applicationConfigDtos);
         return templateDto;
     }
 
@@ -472,6 +491,37 @@ public class TemplateServiceImpl implements ITemplateService {
 
         return true;
     }
+
+    @Override
+    public boolean updateTemplateApplication(ApplicationDto applicationDto) {
+
+        for(ApplicationConfigDto applicationConfigDto : applicationDto.getApplicationConfigDtos()) {
+            Application application = applicationRepository.findApplicationByTaskId(applicationConfigDto.getFormId()).orElseGet(() -> {
+                Application newApplication = new Application();
+                newApplication.setTemplateId(applicationDto.getTemplateId());
+                newApplication.setTaskId(applicationConfigDto.getFormId());
+                newApplication.setTaskType(applicationConfigDto.getTaskType());
+                newApplication.setTitle(applicationConfigDto.getTitle());
+                newApplication.setDescription(applicationDto.getTemplateDescription());
+                newApplication.setMessage(applicationConfigDto.getMessage());
+                newApplication.setApprovalType(applicationConfigDto.getApprovalType());
+                newApplication.setSuccessRedirect(applicationConfigDto.getSuccessRedirect());
+                newApplication.setFailRedirect(applicationConfigDto.getFailRedirect());
+                newApplication.setSelectedForm(applicationConfigDto.getSelectedForm());
+                newApplication.setActions(applicationConfigDto.getActions());
+//                TODO: ITIERATE USER AND ACTIONS
+				List<String> users = new ArrayList<>(applicationConfigDto.getUsers());
+                newApplication.setUsers(users);
+				List<String> actions = new ArrayList<>(applicationConfigDto.getActions());
+                newApplication.setActions(actions);
+                return applicationRepository.save(newApplication);
+            });
+            applicationRepository.save(application);
+        }
+
+        return true;
+    }
+
 
     @Override
     public void updateCommunicationStatus(Long templateId) {

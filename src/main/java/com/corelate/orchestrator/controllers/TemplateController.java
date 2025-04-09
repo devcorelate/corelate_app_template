@@ -69,13 +69,11 @@ public class TemplateController {
     }
     )
     @PostMapping("/create")
-    public ResponseEntity<ResponseDto> createTemplate(@Valid @RequestBody TemplateDto templateDto) {
+    public ResponseEntity<TemplateDto> createTemplate(@Valid @RequestBody TemplateDto templateDto) {
         logger.debug("createTemplate method start");
-        iTemplateService.createTemplate(templateDto);
+        TemplateDto newTemplateDto = iTemplateService.createTemplate(templateDto);
         logger.debug("createTemplate method end");
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(new ResponseDto(AppConstants.STATUS_201, AppConstants.MESSAGE_201));
+        return ResponseEntity.status(HttpStatus.OK).body(newTemplateDto);
     }
 
     @Operation(
@@ -283,5 +281,41 @@ public class TemplateController {
     }
 
 
-
+    @Operation(
+            summary = "Update Application Details REST API",
+            description = "REST API to update application"
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "HTTP Status OK"
+            ),
+            @ApiResponse(
+                    responseCode = "417",
+                    description = "Expectation Failed"
+            ),
+            @ApiResponse(
+                    responseCode = "500",
+                    description = "HTTP Status Internal Server Error",
+                    content = @Content(
+                            schema = @Schema(implementation = ErrorResponseDto.class)
+                    )
+            )
+    }
+    )
+    @PutMapping(value = "/update/application")
+    public ResponseEntity<ResponseDto> updateTemplateApplication(@Valid @RequestBody ApplicationDto applicationDto) {
+        logger.debug("updateTemplateApplication method start");
+        boolean isUpdated = iTemplateService.updateTemplateApplication(applicationDto);
+        logger.debug("updateTemplateApplication method end");
+        if(isUpdated) {
+            return ResponseEntity
+                    .status(HttpStatus.OK)
+                    .body(new ResponseDto(AppConstants.STATUS_200, AppConstants.MESSAGE_200));
+        }else{
+            return ResponseEntity
+                    .status(HttpStatus.EXPECTATION_FAILED)
+                    .body(new ResponseDto(AppConstants.STATUS_417, AppConstants.MESSAGE_417_UPDATE));
+        }
+    }
 }

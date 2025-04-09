@@ -38,5 +38,7 @@ public class TemplateDto {
 
     private boolean isPublish;
 
+    private List<ApplicationConfigDto> applicationConfigDtos;
+
 }
 // SAMPLE DTO

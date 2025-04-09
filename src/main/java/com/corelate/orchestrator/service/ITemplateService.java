@@ -1,8 +1,5 @@
 package com.corelate.orchestrator.service;
-import com.corelate.orchestrator.dto.FlowPageDto;
-import com.corelate.orchestrator.dto.ProcessDto;
-import com.corelate.orchestrator.dto.TemplateDto;
-import com.corelate.orchestrator.dto.TemplateDtoXml;
+import com.corelate.orchestrator.dto.*;
 
 import java.util.List;
 
@@ -12,7 +9,7 @@ public interface ITemplateService {
      * @param templateDto - TemplateDto Object
      * @return Template Details
      */
-    void createTemplate(TemplateDto templateDto);
+    TemplateDto createTemplate(TemplateDto templateDto);
 
     /**
      *     @param templateId - Input Template ID
@@ -44,6 +41,13 @@ public interface ITemplateService {
      *     @return boolean indicating if the update of Account detail is successful or not
      */
     boolean deleteTemplate(Long templateId);
+
+
+    /**
+     *     @param applicationDto - templateId Object
+     *     @return boolean indicating if the update of Account detail is successful or not
+     */
+    boolean updateTemplateApplication(ApplicationDto applicationDto);
 
     /**
      * @param templateId - Long
