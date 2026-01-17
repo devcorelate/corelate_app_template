@@ -19,6 +19,7 @@ public class TemplateMapper {
         templateDto.setFileName(template.getFileName());
         templateDto.setPurchaseAt(template.getPurchaseAt());
         templateDto.setCreatedAt(template.getCreatedAt());
+        templateDto.setUpdatedAt(template.getUpdatedAt());
         templateDto.setCreatedBy(template.getCreatedBy());
         templateDto.setPublish(template.isPublish());
         templateDto.setVersion(template.getVersion());
@@ -33,6 +34,7 @@ public class TemplateMapper {
         template.setPurchaseAt(templateDto.getPurchaseAt());
         template.setPublish(templateDto.isPublish());
         template.setVersion(templateDto.getVersion());
+        template.setXmlData(templateDto.getXmlData());
         return template;
     }
 

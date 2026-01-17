@@ -47,7 +47,7 @@ public interface ITemplateService {
      *     @param applicationDto - templateId Object
      *     @return boolean indicating if the update of Account detail is successful or not
      */
-    boolean updateTemplateApplication(ApplicationDto applicationDto);
+    ApplicationDto updateTemplateApplication(ApplicationDto applicationDto);
 
     /**
      * @param templateId - Long

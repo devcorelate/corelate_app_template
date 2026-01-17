@@ -1,0 +1,109 @@
+{
+  "workflowId": "DAQ1822",
+  "workflowName": "Registration Workflow",
+  "workflowDescription": "Registration Workflow whole process for registration",
+  "version": 1,
+
+  "statusCatalog": [
+    { "key": "SUBMITTED", "label": "Submitted" },
+    { "key": "UNDER_REVIEW", "label": "Under Review" },
+    { "key": "ACTION_REQUIRED", "label": "Action Required" },
+    { "key": "APPROVED", "label": "Approved" },
+    { "key": "COMPLETED", "label": "Completed", "terminal": true },
+    { "key": "REJECTED", "label": "Rejected", "terminal": true },
+    { "key": "IN_PROGRESS", "label": "In Progress" }
+  ],
+
+  "nodes": [
+    { "id": "start", "type": "start" },
+
+    {
+      "id": "n1",
+      "type": "app",
+      "appId": "registration-app",
+      "label": "Registration",
+      "actors": { "roles": ["public"], "users": ["3962318475"] },
+
+      "localStatusCatalog": [
+        { "key": "DRAFT", "label": "Draft" },
+        { "key": "SUBMITTED_L", "label": "Submitted" },
+        { "key": "NEEDS_CORRECTION_L", "label": "Needs Correction" }
+      ],
+      "localStatusMapping": {
+        "REGISTRATION_STARTED": "DRAFT",
+        "REGISTRATION_COMPLETED": "SUBMITTED_L",
+        "NEEDS_CORRECTION": "NEEDS_CORRECTION_L"
+      }
+    },
+
+    {
+      "id": "n2",
+      "type": "app",
+      "appId": "verification-app",
+      "label": "Verification",
+      "actors": { "roles": ["internal-verifier"], "users": ["3962318473", "3962318475"] },
+
+      "localStatusCatalog": [
+        { "key": "QUEUED", "label": "Queued" },
+        { "key": "IN_PROGRESS_L", "label": "In Progress" },
+        { "key": "ESCALATED", "label": "Escalated" },
+        { "key": "FAILED_L", "label": "Failed" }
+      ],
+      "localStatusMapping": {
+        "VERIFICATION_STARTED": "IN_PROGRESS_L",
+        "VERIFICATION_ESCALATED": "ESCALATED",
+        "VERIFICATION_FAILED": "FAILED_L"
+      },
+      "terminalOn": ["VERIFICATION_PASSED", "VERIFICATION_FAILED"]
+    },
+
+    {
+      "id": "n3",
+      "type": "app",
+      "appId": "certification-app",
+      "label": "Certification",
+      "actors": { "roles": ["internal-certifier"], "users": ["3962318445", "3962318475"] },
+
+      "localStatusCatalog": [
+        { "key": "QUEUED_L", "label": "Queued" },
+        { "key": "GENERATING", "label": "Generating" },
+        { "key": "SIGNED", "label": "Signed" }
+      ],
+      "localStatusMapping": {
+        "CERT_STARTED": "GENERATING",
+        "CERT_SIGNED": "SIGNED"
+      },
+      "terminalOn": ["CERT_ISSUED"]
+    },
+
+    { "id": "end", "type": "end" }
+  ],
+
+  "edges": [
+    { "from": "start", "to": "n1" },
+
+    { "from": "n1", "to": "n2", "on": ["REGISTRATION_COMPLETED"] },
+
+    { "from": "n2", "to": "n3", "on": ["VERIFICATION_PASSED"] },
+    { "from": "n2", "to": "n1", "on": ["NEEDS_CORRECTION"], "loopCap": 3 },
+
+    { "from": "n2", "to": "end", "on": ["VERIFICATION_FAILED"] },
+    { "from": "n3", "to": "end", "on": ["CERT_ISSUED"] }
+  ],
+
+  "statusMapping": {
+    "REGISTRATION_COMPLETED": "UNDER_REVIEW",
+    "NEEDS_CORRECTION": "ACTION_REQUIRED",
+    "VERIFICATION_PASSED": "APPROVED",
+    "VERIFICATION_FAILED": "REJECTED",
+    "CERT_ISSUED": "COMPLETED",
+    "*": "IN_PROGRESS"
+  },
+
+  "sla": {
+    "n2": { "targetHours": 24 },
+    "n3": { "targetHours": 8 }
+  },
+
+  "defaults": { "unmappedGlobalStatus": "IN_PROGRESS" }
+}

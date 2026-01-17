@@ -6,6 +6,7 @@ import com.corelate.orchestrator.dto.*;
 import com.corelate.orchestrator.entity.Template;
 import com.corelate.orchestrator.service.IAppService;
 import com.corelate.orchestrator.service.ITemplateService;
+import com.corelate.orchestrator.service.client.AppFeignClient;
 import io.github.resilience4j.retry.annotation.Retry;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -304,18 +305,21 @@ public class TemplateController {
     }
     )
     @PutMapping(value = "/update/application")
-    public ResponseEntity<ResponseDto> updateTemplateApplication(@Valid @RequestBody ApplicationDto applicationDto) {
+    public ResponseEntity<ApplicationDto> updateTemplateApplication(@Valid @RequestBody ApplicationDto applicationDto) {
         logger.debug("updateTemplateApplication method start");
-        boolean isUpdated = iTemplateService.updateTemplateApplication(applicationDto);
+//        boolean isUpdated = iTemplateService.updateTemplateApplication(applicationDto);
+        ApplicationDto returnApplicationDto = iTemplateService.updateTemplateApplication(applicationDto);
         logger.debug("updateTemplateApplication method end");
-        if(isUpdated) {
-            return ResponseEntity
-                    .status(HttpStatus.OK)
-                    .body(new ResponseDto(AppConstants.STATUS_200, AppConstants.MESSAGE_200));
-        }else{
-            return ResponseEntity
-                    .status(HttpStatus.EXPECTATION_FAILED)
-                    .body(new ResponseDto(AppConstants.STATUS_417, AppConstants.MESSAGE_417_UPDATE));
-        }
+        return ResponseEntity.status(HttpStatus.OK).body(returnApplicationDto);
+
+//        if(isUpdated) {
+//            return ResponseEntity
+//                    .status(HttpStatus.OK)
+//                    .body(new ResponseDto(AppConstants.STATUS_200, AppConstants.MESSAGE_200));
+//        }else{
+//            return ResponseEntity
+//                    .status(HttpStatus.EXPECTATION_FAILED)
+//                    .body(new ResponseDto(AppConstants.STATUS_417, AppConstants.MESSAGE_417_UPDATE));
+//        }
     }
 }

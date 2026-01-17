@@ -7,7 +7,7 @@ import org.hibernate.annotations.GenericGenerator;
 import java.time.LocalDateTime;
 
 @Entity
-@Getter @Setter @ToString @AllArgsConstructor @NoArgsConstructor
+@Getter @Setter @ToString @AllArgsConstructor @NoArgsConstructor @Builder
 public class Approval extends BaseEntity{
 
     @Id
@@ -17,9 +17,11 @@ public class Approval extends BaseEntity{
 
     private String approvalType;
 
-    private Long gatewayId;
+    private String gatewayId;
 
-    private Long approveBy;
+    private String sessionId;
+
+    private String approveBy;
 
     private Long sortOrder;
 

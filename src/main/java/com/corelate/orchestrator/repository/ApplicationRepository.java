@@ -17,7 +17,7 @@ public interface ApplicationRepository extends JpaRepository<Application, String
     Optional<Application> findApplicationByTaskId(String taskId);
 
 
-    List<Application> findApplicationByTemplateId(Long tempateId);
+    List<Application> findAllApplicationByTemplateId(Long tempateId);
 
     @Transactional
     @Modifying

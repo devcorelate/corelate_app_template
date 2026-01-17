@@ -34,11 +34,18 @@ public class TemplateDto {
 
     private LocalDateTime createdAt;
 
+    private LocalDateTime updatedAt;
+
     private String createdBy;
+
+    private String createdByEmail;
 
     private boolean isPublish;
 
     private List<ApplicationConfigDto> applicationConfigDtos;
 
+    private String xmlData;
+
+    private String applicationStatus;
+
 }
-// SAMPLE DTO

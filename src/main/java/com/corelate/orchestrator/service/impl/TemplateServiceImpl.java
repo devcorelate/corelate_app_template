@@ -5,6 +5,7 @@ import com.corelate.orchestrator.entity.*;
 import com.corelate.orchestrator.entity.Process;
 import com.corelate.orchestrator.exeption.ResourceNotFoundException;
 import com.corelate.orchestrator.repository.*;
+import com.corelate.orchestrator.service.client.AppFeignClient;
 import com.corelate.orchestrator.utility.JwtUtil;
 import com.corelate.orchestrator.mapper.TemplateMapper;
 import com.corelate.orchestrator.service.ITemplateService;
@@ -16,15 +17,16 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cloud.stream.function.StreamBridge;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
 
 import java.io.StringReader;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor
@@ -40,7 +42,8 @@ public class TemplateServiceImpl implements ITemplateService {
     private PageRepository pageRepository;
     private FlowRepository flowRepository;
     private ApplicationRepository applicationRepository;
-
+    private ApprovalRepository approvalRepository;
+    private AppFeignClient appFeignClient;
 
     @Override
     public TemplateDto createTemplate(TemplateDto templateDto) {
@@ -51,8 +54,9 @@ public class TemplateServiceImpl implements ITemplateService {
         }
         templateDto. setTemplateId(randomTempNumber);
         template.setTemplateId(randomTempNumber);
-        template.setFileName("No File Attached");
-        template.setCreatedBy("Admin");
+        template.setFileName(templateDto.getFileName());
+        template.setCreatedBy(templateDto.getCreatedBy());
+        template.setCreatedByEmail(templateDto.getCreatedByEmail());
         template.setVersion(Long.valueOf(1));
         template.setCreatedAt(LocalDateTime.now());
         template.setPublish(false);
@@ -62,6 +66,7 @@ public class TemplateServiceImpl implements ITemplateService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public TemplateDto fetchTemplate(Long templateId) {
 
         Template template = templateRepository.findByTemplateId(templateId).orElseThrow(
@@ -70,7 +75,9 @@ public class TemplateServiceImpl implements ITemplateService {
 
         List<Process> processes = processRepository.findAllProcessByTemplateId(template.getTemplateId());
         List<ProcessDto> processDtos = new ArrayList<>();
+
         TemplateDto templateDto = TemplateMapper.mapToTemplatesDto(template, new TemplateDto());
+
         for (Process process : processes) {
             ProcessDto processDto = TemplateMapper.mapToProcessDto(process, new ProcessDto());
 
@@ -129,10 +136,13 @@ public class TemplateServiceImpl implements ITemplateService {
         }
         templateDto.setProcesses(processDtos);
         templateDto.setFlows(flowDtos);
-
+        templateDto.setXmlData(template.getXmlData());
         List<ApplicationConfigDto> applicationConfigDtos = new ArrayList<>();
-        List<Application> applications = applicationRepository.findApplicationByTemplateId(template.getTemplateId());
+        List<Application> applications = applicationRepository.findAllApplicationByTemplateId(template.getTemplateId());
         for (Application application : applications) {
+            List<Approval> approvals = approvalRepository.findByGatewayId(application.getTaskId());
+            List<ApprovalDto> approvalDtos = approvals.stream().map(this::mapToDto)
+                    .collect(Collectors.toList());
             ApplicationConfigDto applicationConfigDto = new ApplicationConfigDto();
             applicationConfigDto.setFormId(application.getTaskId());
             applicationConfigDto.setTitle(application.getTitle());
@@ -152,14 +162,46 @@ public class TemplateServiceImpl implements ITemplateService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<TemplateDto> fetchAllTemplate() {
 
         List<TemplateDto> templateDtos = new ArrayList<>();
-        List<Template> templates = templateRepository.findAll();
+        List<Template> templates = templateRepository.findAll(Sort.by(Sort.Direction.DESC, "createdAt"));
+        List<PublishDto> publishList = new ArrayList<>();
+        try {
+            publishList = appFeignClient.getAllPublished();
+            log.info("Publish list retrieved: size={}, content={}",
+            publishList != null ? publishList.size() : 0, publishList);
+        } catch (Exception ex) {
+            // log error
+            log.error("Feign Client Fetch Publish Error", ex);
+        }
+
         for (Template template : templates) {
             List<Process> processes = processRepository.findAllProcessByTemplateId(template.getTemplateId());
             List<ProcessDto> processDtos = new ArrayList<>();
             TemplateDto templateDto = TemplateMapper.mapToTemplatesDto(template, new TemplateDto());
+
+            // PUBLISH UPDATE
+
+
+            if (publishList != null && !publishList.isEmpty()) {
+//                    boolean isPublished = publishList.stream()
+//                            .anyMatch(p -> p.getApplicationId().equals(String.valueOf(template.getTemplateId())) && p.isPublish());
+                boolean isPublished = Optional.ofNullable(publishList)
+                        .orElse(Collections.emptyList())
+                        .stream()
+                        .filter(p -> p.getApplicationId().equals(String.valueOf(template.getTemplateId())))
+                        .map(PublishDto::isPublish)
+                        .findFirst()
+                        .orElse(false);
+                templateDto.setPublish(isPublished);
+            } else {
+                templateDto.setPublish(false);
+            }
+                // do your logic
+
+
             for (Process process : processes) {
                 ProcessDto processDto = TemplateMapper.mapToProcessDto(process, new ProcessDto());
 
@@ -493,33 +535,101 @@ public class TemplateServiceImpl implements ITemplateService {
     }
 
     @Override
-    public boolean updateTemplateApplication(ApplicationDto applicationDto) {
+    @Transactional
+    public ApplicationDto updateTemplateApplication(ApplicationDto applicationDto) {
 
-        for(ApplicationConfigDto applicationConfigDto : applicationDto.getApplicationConfigDtos()) {
-            Application application = applicationRepository.findApplicationByTaskId(applicationConfigDto.getFormId()).orElseGet(() -> {
-                Application newApplication = new Application();
-                newApplication.setTemplateId(applicationDto.getTemplateId());
-                newApplication.setTaskId(applicationConfigDto.getFormId());
-                newApplication.setTaskType(applicationConfigDto.getTaskType());
-                newApplication.setTitle(applicationConfigDto.getTitle());
-                newApplication.setDescription(applicationDto.getTemplateDescription());
-                newApplication.setMessage(applicationConfigDto.getMessage());
-                newApplication.setApprovalType(applicationConfigDto.getApprovalType());
-                newApplication.setSuccessRedirect(applicationConfigDto.getSuccessRedirect());
-                newApplication.setFailRedirect(applicationConfigDto.getFailRedirect());
-                newApplication.setSelectedForm(applicationConfigDto.getSelectedForm());
-                newApplication.setActions(applicationConfigDto.getActions());
-//                TODO: ITIERATE USER AND ACTIONS
-				List<String> users = new ArrayList<>(applicationConfigDto.getUsers());
-                newApplication.setUsers(users);
-				List<String> actions = new ArrayList<>(applicationConfigDto.getActions());
-                newApplication.setActions(actions);
-                return applicationRepository.save(newApplication);
-            });
+        // Update template
+        Template template = templateRepository.findByTemplateId(applicationDto.getTemplateId())
+                .orElseThrow(() -> new ResourceNotFoundException("Template", "Template ID", applicationDto.getTemplateId().toString()));
+
+        template.setTemplateDescription(retainIfNotBlank(applicationDto.getTemplateDescription(), template.getTemplateDescription()));
+        template.setTemplateName(retainIfNotBlank(applicationDto.getTemplateName(), template.getTemplateName()));
+        template.setXmlData(applicationDto.getXmlData());
+        template.setUpdatedBy(applicationDto.getUpdateUser());
+        template.setUpdatedAt(LocalDateTime.now());
+
+        templateRepository.save(template);
+
+        // Update or insert Applications
+        for (ApplicationConfigDto applicationConfigDto : applicationDto.getApplicationConfigDtos()) {
+            Application application = applicationRepository.findApplicationByTaskId(applicationConfigDto.getFormId())
+                    .orElseGet(() -> {
+                        Application newApplication = new Application();
+                        newApplication.setTaskId(applicationConfigDto.getFormId()); // use formId as taskId
+                        return newApplication; // just return object → save later
+                    });
+
+            // ✅ Always update fields (whether new or existing)
+            application.setTemplateId(applicationDto.getTemplateId());
+            application.setTaskType(applicationConfigDto.getTaskType());
+            application.setTitle(applicationConfigDto.getTitle());
+            application.setDescription(applicationConfigDto.getDescription());
+            application.setMessage(applicationConfigDto.getMessage());
+            application.setApprovalType(applicationConfigDto.getApprovalType());
+            application.setSuccessRedirect(applicationConfigDto.getSuccessRedirect());
+            application.setFailRedirect(applicationConfigDto.getFailRedirect());
+            application.setSelectedForm(applicationConfigDto.getSelectedForm());
+
+            // Defensive copy to avoid modifying input list
+            List<String> users = applicationConfigDto.getUsers() != null ? new ArrayList<>(applicationConfigDto.getUsers()) : new ArrayList<>();
+            application.setUsers(users);
+
+            List<String> actions = applicationConfigDto.getActions() != null ? new ArrayList<>(applicationConfigDto.getActions()) : new ArrayList<>();
+            application.setActions(actions);
+
             applicationRepository.save(application);
         }
 
-        return true;
+        return deleteRemovedApplicationsByXml(applicationDto);
+    }
+
+    @Transactional
+    public ApplicationDto deleteRemovedApplicationsByXml(ApplicationDto applicationDto) {
+        String xmlData = applicationDto.getXmlData();
+        Long templateId = applicationDto.getTemplateId();
+
+        ApplicationDto filteredApplicationDto = new ApplicationDto();
+        List<ApplicationConfigDto> filteredApplicationConfigDtos = new ArrayList<>();
+
+        // Fetch all existing applications by templateId
+        List<Application> existingApplications = applicationRepository.findAllApplicationByTemplateId(templateId);
+
+        for (Application app : existingApplications) {
+            String taskId = app.getTaskId();
+
+            // ✅ Check if taskId is found in XML string
+            boolean isPresentInXml = xmlData.contains("id=\"" + taskId + "\"");
+
+            if (!isPresentInXml) {
+                applicationRepository.delete(app);
+                System.out.println("Deleted Application with taskId: " + taskId + " (not found in XML)");
+            } else {
+                // ✅ Map Application → ApplicationConfigDto
+                ApplicationConfigDto configDto = new ApplicationConfigDto();
+                configDto.setFormId(app.getTaskId());
+                configDto.setTitle(app.getTitle());
+                configDto.setMessage(app.getMessage());
+                configDto.setDescription(app.getDescription());
+                configDto.setSelectedForm(app.getSelectedForm());
+                configDto.setTaskType(app.getTaskType());
+                configDto.setApprovalType(app.getApprovalType());
+                configDto.setSuccessRedirect(app.getSuccessRedirect());
+                configDto.setFailRedirect(app.getFailRedirect());
+                configDto.setUsers(app.getUsers());
+                configDto.setActions(app.getActions());
+
+                filteredApplicationConfigDtos.add(configDto);
+
+                System.out.println("Retained Application with taskId: " + taskId + " (found in XML)");
+            }
+        }
+
+        filteredApplicationDto.setApplicationConfigDtos(filteredApplicationConfigDtos);
+        filteredApplicationDto.setTemplateId(applicationDto.getTemplateId());
+        filteredApplicationDto.setXmlData(applicationDto.getXmlData());
+        filteredApplicationDto.setUpdateUser(applicationDto.getUpdateUser());
+
+        return filteredApplicationDto;
     }
 
 
@@ -528,11 +638,35 @@ public class TemplateServiceImpl implements ITemplateService {
 
     }
 
+    private String retainIfNotBlank(String newValue, String oldValue) {
+        return (newValue != null && !newValue.trim().isEmpty()) ? newValue : oldValue;
+    }
+
     private void sendCommunication(Template template) {
         var templateMsgDto = new TemplateMsgDto(template.getTemplateId(), template.getTemplateName());
         log.info("Sending Communication request for the details: {}", templateMsgDto);
         var result = streamBridge.send("sendCommunication-out-0", templateMsgDto);
         log.info("Is the Communication request successfully triggered ? : {}", result);
+    }
+
+    private ApprovalDto mapToDto(Approval entity) {
+        ApprovalDto dto = new ApprovalDto();
+        dto.setApprovalId(entity.getApprovalId());
+        dto.setApprovalType(entity.getApprovalType());
+        dto.setGatewayId(entity.getGatewayId());
+        dto.setApproveBy(entity.getApproveBy());
+        dto.setSortOrder(entity.getSortOrder());
+        dto.setApprove(entity.isApprove());
+        dto.setCreatedBy(entity.getCreatedBy());
+        dto.setCreatedByEmail(entity.getCreatedByEmail());
+        dto.setCreatedAt(entity.getCreatedAt());
+        dto.setUpdatedAt(entity.getUpdatedAt());
+        dto.setUpdatedBy(entity.getUpdatedBy());
+        return dto;
+    }
+
+    public List<PublishDto> getPublishedForms() {
+        return appFeignClient.getAllPublished();
     }
 
 }

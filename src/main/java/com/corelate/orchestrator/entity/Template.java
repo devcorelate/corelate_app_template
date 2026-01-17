@@ -31,4 +31,8 @@ public class Template extends BaseEntity{
 
     private boolean isPublish;
 
+    @Lob
+    @Basic(fetch = FetchType.LAZY)
+    private String xmlData;
+
 }
