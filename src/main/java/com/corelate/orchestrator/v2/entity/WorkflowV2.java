@@ -16,11 +16,15 @@ public class WorkflowV2 {
 
     private String name;
 
+    private String createdBy;
+
     @Lob
     @Column(columnDefinition = "TEXT")
     private String bpmnXml;
 
     private LocalDateTime updatedAt;
+
+    private LocalDateTime createdAt;
 
     @OneToMany(mappedBy = "workflow", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<TaskBinding> taskBindings;

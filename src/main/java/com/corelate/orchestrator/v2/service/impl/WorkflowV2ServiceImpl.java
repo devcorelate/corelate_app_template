@@ -1,4 +1,4 @@
-package com.corelate.orchestrator.v2.service;
+package com.corelate.orchestrator.v2.service.impl;
 
 import com.corelate.orchestrator.v2.dto.WorkflowBuilderDto;
 import com.corelate.orchestrator.v2.dto.TaskBindingDto;
@@ -6,9 +6,11 @@ import com.corelate.orchestrator.v2.entity.WorkflowV2;
 import com.corelate.orchestrator.v2.entity.TaskBinding;
 import com.corelate.orchestrator.v2.repository.WorkflowV2Repository;
 
+import com.corelate.orchestrator.v2.service.IWorkflowV2Service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.stream.Collectors;
 
 @Service
@@ -25,8 +27,8 @@ public class WorkflowV2ServiceImpl implements IWorkflowV2Service {
         entity.setWorkflowId(dto.getWorkflowId());
         entity.setName(dto.getName());
         entity.setBpmnXml(dto.getBpmnXml());
-        entity.setUpdatedAt(dto.getUpdatedAt());
-
+        entity.setUpdatedAt(LocalDateTime.now());
+        entity.setCreatedAt(LocalDateTime.now());
         entity.setTaskBindings(
                 dto.getTaskBindings().stream().map(bindingDto -> {
                     TaskBinding binding = new TaskBinding();
